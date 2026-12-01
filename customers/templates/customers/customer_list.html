@@ -1,0 +1,198 @@
+{% extends "customers/base.html" %}
+{% load loan_filters %}
+
+{% block title %}Customers & Loans | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customer Loan Database</h1>
+    <p class="page-subtitle">Search, filter, update, and export customer loan records across banks and channel partners.</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'export_customers_csv' %}?{{ request.GET.urlencode }}" class="btn btn-secondary">Export CSV (Excel)</a>
+    <a href="{% url 'import_customers_csv' %}" class="btn btn-secondary">Import CSV</a>
+    <a href="{% url 'customer_create' %}" class="btn btn-primary">+ New Customer</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Matching Customers</div>
+    <div class="kpi-value">{{ total_count }}</div>
+    <div class="kpi-sub">{{ sanctioned_count }} approved &bull; {{ in_pipeline_count }} in pipeline</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Requested Loan Volume</div>
+    <div class="kpi-value">{{ total_requested|inr }}</div>
+    <div class="kpi-sub">Sum of requested loan amounts</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Sanctioned Volume</div>
+    <div class="kpi-value">{{ total_sanctioned|inr }}</div>
+    <div class="kpi-sub">Total sanctioned across cases</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Disbursed Volume</div>
+    <div class="kpi-value">{{ total_disbursed|inr }}</div>
+    <div class="kpi-sub">Total disbursed to customers</div>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="filter-grid">
+    <div class="form-group">
+      <label class="form-label" for="q">Search</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Customer, mobile, city, bank, lender, partner...">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="loan_type">Loan Type</label>
+      <select id="loan_type" name="loan_type" class="form-control">
+        <option value="">All Loan Types</option>
+        {% for lt in loan_types %}
+          <option value="{{ lt }}" {% if filters.loan_type == lt %}selected{% endif %}>{{ lt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="status">Status</label>
+      <select id="status" name="status" class="form-control">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="bank">Bank / NBFC</label>
+      <select id="bank" name="bank" class="form-control">
+        <option value="">All Banks</option>
+        {% for b in bank_options %}
+          <option value="{{ b }}" {% if filters.bank == b %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="partner">Channel Partner</label>
+      <select id="partner" name="partner" class="form-control">
+        <option value="">All Channels</option>
+        <option value="direct" {% if filters.partner == 'direct' %}selected{% endif %}>Direct (No Partner)</option>
+        {% for p in partners %}
+          <option value="{{ p.id }}" {% if filters.partner == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="created_date">Date Added</label>
+      <input type="date" id="created_date" name="created_date" value="{{ filters.created_date }}" class="form-control">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if has_active_filters %}
+        <a href="{% url 'customer_list' %}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if date_filter_error %}
+    <div class="date-filter-error">Enter a valid Date Added value.</div>
+  {% endif %}
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Loan Type</th>
+          <th class="text-right">Requested</th>
+          <th class="text-right">Sanction Amt / Date</th>
+          <th class="text-right">Disbursement Amt / Date</th>
+          <th>Bank &amp; Lender</th>
+          <th>Channel Partner</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in page_obj %}
+          <tr>
+            <td>
+              <div class="cell-main">
+                <a href="{% url 'customer_detail' customer.pk %}">{{ customer.customer_name }}</a>
+              </div>
+              <div class="cell-sub">{{ customer.mobile }} &bull; {{ customer.city }}</div>
+            </td>
+            <td>
+              <span class="badge badge-loan">{{ customer.loan_type }}</span>
+            </td>
+            <td class="text-right">
+              <div class="cell-main">{{ customer.loan_amount|inr }}</div>
+            </td>
+            <td class="text-right">
+              <div class="cell-main">{{ customer.sanction_amount|inr }}</div>
+              <div class="cell-sub">
+                {% if customer.sanction_date %}{{ customer.sanction_date|date:"d M Y" }}{% else %}—{% endif %}
+              </div>
+            </td>
+            <td class="text-right">
+              <div class="cell-main">{{ customer.disbursement_amount|inr }}</div>
+              <div class="cell-sub">
+                {% if customer.disbursement_date %}{{ customer.disbursement_date|date:"d M Y" }}{% else %}—{% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="cell-main">{{ customer.bank_name|default:"—" }}</div>
+              <div class="cell-sub">{{ customer.lender_name|default:"" }}</div>
+            </td>
+            <td>
+              {% if customer.channel_partner %}
+                <a href="{% url 'customer_list' %}?partner={{ customer.channel_partner.id }}" class="badge badge-partner">
+                  {{ customer.channel_partner.name }}
+                </a>
+                <div class="cell-sub">{{ customer.channel_partner.partner_type }}</div>
+              {% else %}
+                <span class="badge badge-neutral">Direct</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge status-{{ customer.status|status_slug }}">{{ customer.status }}</span>
+              {% if customer.next_followup %}
+                <div class="cell-sub">FU: {{ customer.next_followup|date:"d M" }}</div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-cell">
+                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary btn-sm">View</a>
+                <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" style="text-align:center; padding:32px; color:var(--text-muted);">
+              No matching customers found. Try clearing filters or adding a new customer.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <div class="pagination">
+      <div class="cell-sub">
+        Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ total_count }} total customers)
+      </div>
+      <div class="page-links">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q|urlencode }}&loan_type={{ filters.loan_type|urlencode }}&status={{ filters.status|urlencode }}&bank={{ filters.bank|urlencode }}&partner={{ filters.partner|urlencode }}&created_date={{ filters.created_date|urlencode }}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&q={{ filters.q|urlencode }}&loan_type={{ filters.loan_type|urlencode }}&status={{ filters.status|urlencode }}&bank={{ filters.bank|urlencode }}&partner={{ filters.partner|urlencode }}&created_date={{ filters.created_date|urlencode }}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends "customers/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">Enter customer, loan sanction, disbursement, bank/lender, and channel partner details.</p>
+  </div>
+  <a href="{% url 'customer_list' %}" class="btn btn-secondary">&larr; Back to Customers</a>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Customer &amp; Loan Request</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.customer_name.id_for_label }}">Customer Name *</label>
+          {{ form.customer_name }}
+          {{ form.customer_name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.mobile.id_for_label }}">Mobile Number *</label>
+          {{ form.mobile }}
+          {{ form.mobile.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.city.id_for_label }}">City *</label>
+          {{ form.city }}
+          {{ form.city.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.loan_type.id_for_label }}">Loan Type *</label>
+          {{ form.loan_type }}
+          {{ form.loan_type.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.loan_amount.id_for_label }}">Requested Loan Amount (₹) *</label>
+          {{ form.loan_amount }}
+          {{ form.loan_amount.errors }}
+          <div id="loan-amount-words" class="form-help" aria-live="polite"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.status.id_for_label }}">Status *</label>
+          {{ form.status }}
+          {{ form.status.errors }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Sanction &amp; Disbursement Details</h2>
+    </div>
+    <div class="card-body">
+      {{ disbursement_formset.management_form }}
+      <div class="disbursement-rows" id="disbursement-rows">
+        {% for entry in disbursement_formset %}
+          <div class="disbursement-row form-grid" data-initial-form="{% if forloop.counter0 < disbursement_formset.initial_form_count %}true{% else %}false{% endif %}">
+            <div class="form-group">
+              <label class="form-label" for="{{ entry.amount.id_for_label }}">Disbursement Amount (₹)</label>
+              {{ entry.amount }}
+              {{ entry.amount.errors }}
+              <div class="form-help disbursement-amount-words" aria-live="polite"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ entry.disbursement_date.id_for_label }}">Disbursement Date</label>
+              {{ entry.disbursement_date }}
+              {{ entry.disbursement_date.errors }}
+            </div>
+            {% if forloop.counter0 >= disbursement_formset.initial_form_count %}
+              <div class="form-group disbursement-remove-group">
+                <button type="button" class="btn btn-secondary btn-sm remove-disbursement">Remove this disbursement</button>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <template id="empty-disbursement-form">
+        <div class="disbursement-row form-grid" data-initial-form="false">
+          <div class="form-group">
+            <label class="form-label" for="{{ disbursement_formset.empty_form.amount.id_for_label }}">Disbursement Amount (₹)</label>
+            {{ disbursement_formset.empty_form.amount }}
+            <div class="form-help disbursement-amount-words" aria-live="polite"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ disbursement_formset.empty_form.disbursement_date.id_for_label }}">Disbursement Date</label>
+            {{ disbursement_formset.empty_form.disbursement_date }}
+          </div>
+          <div class="form-group disbursement-remove-group">
+            <button type="button" class="btn btn-secondary btn-sm remove-disbursement">Remove this disbursement</button>
+          </div>
+        </div>
+      </template>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn btn-secondary" id="add-disbursement">+ Add another disbursement</button>
+      </div>
+      <div class="form-grid" style="margin-top:18px;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.sanction_amount.id_for_label }}">Sanction Amount (₹)</label>
+          {{ form.sanction_amount }}
+          {{ form.sanction_amount.errors }}
+          <div id="sanction-amount-words" class="form-help" aria-live="polite"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.sanction_date.id_for_label }}">Sanction Date</label>
+          {{ form.sanction_date }}
+          {{ form.sanction_date.errors }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Bank, Lender &amp; Channel Partner</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.bank_name.id_for_label }}">Bank / NBFC</label>
+          <datalist id="bank-options">
+            {% for bank in bank_choices %}
+              <option value="{{ bank }}">
+            {% endfor %}
+          </datalist>
+          <div class="bank-input-row">
+            {{ form.bank_name }}
+            <button type="button" class="btn btn-secondary" id="show-bank-master-input">+ Add New Bank</button>
+          </div>
+          {{ form.bank_name.errors }}
+          <div class="form-help">
+            <a href="{% url 'lender_masters' %}">View Lender Masters</a>
+          </div>
+          <div class="form-group bank-master-entry" id="bank-master-entry" hidden>
+            <label class="form-label" for="new-bank-name">New bank / NBFC name</label>
+            <input
+              type="text"
+              id="new-bank-name"
+              class="form-control"
+              maxlength="100"
+              autocomplete="off"
+              data-save-url="{% url 'lender_master_create' %}"
+              data-select-new-bank="true"
+              placeholder="Type a new bank or NBFC name">
+            <div id="bank-autosave-status" class="form-help" aria-live="polite"></div>
+            <div class="bank-entry-actions">
+              <span class="form-help">Discarding closes this entry; saved bank masters remain available.</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="discard-bank-entry">Discard entry</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.lender_name.id_for_label }}">Lender Name / Branch / RM</label>
+          {{ form.lender_name }}
+          {{ form.lender_name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.channel_partner_name.id_for_label }}">Channel Partner</label>
+          {{ form.channel_partner_name }}
+          <datalist id="partner-options">
+            {% for partner_name in partner_names %}
+              <option value="{{ partner_name }}">
+            {% endfor %}
+          </datalist>
+          {{ form.channel_partner_name.errors }}
+          <div class="form-help">New partner names are saved as reusable suggestions when this customer is saved.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.next_followup.id_for_label }}">Next Follow-up Date</label>
+          {{ form.next_followup }}
+          {{ form.next_followup.errors }}
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="{{ form.remarks.id_for_label }}">Remarks / Notes</label>
+          {{ form.remarks }}
+          {{ form.remarks.errors }}
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{% url 'customer_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'customers/lender_masters.js' %}" defer></script>
+<script>
+  (function () {
+    const loanAmount = document.getElementById('id_loan_amount');
+    const amountWords = document.getElementById('loan-amount-words');
+    const sanctionAmount = document.getElementById('id_sanction_amount');
+    const sanctionAmountWords = document.getElementById('sanction-amount-words');
+
+    function underThousand(value) {
+      const ones = [
+        'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
+        'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
+        'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+      ];
+      const tens = [
+        '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy',
+        'eighty', 'ninety'
+      ];
+      if (value < 20) return ones[value];
+      if (value < 100) {
+        return tens[Math.floor(value / 10)] + (value % 10 ? ' ' + ones[value % 10] : '');
+      }
+      return ones[Math.floor(value / 100)] + ' hundred' +
+        (value % 100 ? ' ' + underThousand(value % 100) : '');
+    }
+
+    function numberToWords(value) {
+      if (value >= 10000000) {
+        return numberToWords(Math.floor(value / 10000000)) + ' crore' +
+          (value % 10000000 ? ' ' + numberToWords(value % 10000000) : '');
+      }
+      if (value >= 100000) {
+        return numberToWords(Math.floor(value / 100000)) + ' lakh' +
+          (value % 100000 ? ' ' + numberToWords(value % 100000) : '');
+      }
+      if (value >= 1000) {
+        return numberToWords(Math.floor(value / 1000)) + ' thousand' +
+          (value % 1000 ? ' ' + numberToWords(value % 1000) : '');
+      }
+      return underThousand(value);
+    }
+
+    function amountToWordsText(value) {
+      const match = value.match(/^(\d+)(?:\.(\d{0,2}))?$/);
+      if (!match) return '';
+      const rupees = Number(match[1]);
+      const paise = Number((match[2] || '').padEnd(2, '0'));
+      if (!Number.isSafeInteger(rupees)) return '';
+      let words = 'Rupees ' + numberToWords(rupees);
+      if (paise) words += ' and ' + numberToWords(paise) + ' paise';
+      return words + ' only';
+    }
+
+    function updateAmountWords(input, output) {
+      if (!input || !output) return;
+      output.textContent = amountToWordsText(input.value.trim());
+    }
+
+    function setupAmountWordInput(input, output) {
+      if (!input || !output) return;
+      if (input.dataset.amountWordsBound) {
+        updateAmountWords(input, output);
+        return;
+      }
+      input.dataset.amountWordsBound = 'true';
+      input.addEventListener('input', function () {
+        updateAmountWords(input, output);
+      });
+      updateAmountWords(input, output);
+    }
+
+    setupAmountWordInput(loanAmount, amountWords);
+    setupAmountWordInput(sanctionAmount, sanctionAmountWords);
+
+    function setupDisbursementRows() {
+      document.querySelectorAll('.disbursement-row').forEach(function (row) {
+        const input = row.querySelector('input[name$="-amount"]');
+        const output = row.querySelector('.disbursement-amount-words');
+        if (input && output) {
+          setupAmountWordInput(input, output);
+        }
+      });
+    }
+
+    setupDisbursementRows();
+
+    const addButton = document.getElementById('add-disbursement');
+    const rows = document.getElementById('disbursement-rows');
+    const totalForms = document.getElementById('id_disbursements-TOTAL_FORMS');
+    const emptyForm = document.getElementById('empty-disbursement-form');
+    addButton.addEventListener('click', function () {
+      const index = Number(totalForms.value);
+      const row = emptyForm.content.cloneNode(true);
+      row.querySelectorAll('[name], [id], label[for]').forEach(function (element) {
+        if (element.name) element.name = element.name.replace('__prefix__', index);
+        if (element.id) element.id = element.id.replace('__prefix__', index);
+        if (element.htmlFor) element.htmlFor = element.htmlFor.replace('__prefix__', index);
+      });
+      rows.appendChild(row);
+      totalForms.value = index + 1;
+      setupDisbursementRows();
+    });
+  })();
+</script>
+{% endblock %}

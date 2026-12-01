@@ -1,0 +1,63 @@
+{% extends "customers/base.html" %}
+{% load static %}
+
+{% block title %}Lender Masters | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Lender Masters</h1>
+    <p class="page-subtitle">Standard and added banks / NBFCs available as customer-form suggestions.</p>
+  </div>
+  <a href="{% url 'customer_create' %}" class="btn btn-primary">+ Add Customer</a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Add Bank / NBFC</h2>
+  </div>
+  <div class="card-body">
+    <div class="form-group">
+      <label class="form-label" for="new-bank-name">Bank / NBFC name</label>
+      <input
+        type="text"
+        id="new-bank-name"
+        class="form-control"
+        maxlength="100"
+        autocomplete="off"
+        data-save-url="{% url 'lender_master_create' %}"
+        placeholder="Type a new bank or NBFC name">
+      <div id="bank-autosave-status" class="form-help" aria-live="polite"></div>
+    </div>
+    <form method="post" class="csrf-token-form">
+      {% csrf_token %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Bank Masters</h2>
+  </div>
+  <div class="card-body">
+    <ul class="master-list" id="bank-master-list">
+      {% for bank in bank_choices %}
+        <li data-bank-name="{{ bank }}">
+          <span>{{ bank }}</span>
+          {% if bank in custom_bank_names %}
+            <span class="badge badge-neutral">Added</span>
+          {% else %}
+            <span class="badge badge-neutral">Standard</span>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li>No bank masters have been added.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'customers/lender_masters.js' %}" defer></script>
+{% endblock %}

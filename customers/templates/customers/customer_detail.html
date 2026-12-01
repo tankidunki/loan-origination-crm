@@ -1,0 +1,116 @@
+{% extends "customers/base.html" %}
+{% load loan_filters %}
+
+{% block title %}{{ customer.customer_name }} | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ customer.customer_name }}</h1>
+    <p class="page-subtitle">{{ customer.mobile }} &bull; {{ customer.city }} &bull; Added {{ customer.created_at|date:"d M Y" }}</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'customer_list' %}" class="btn btn-secondary">&larr; Back to Customers</a>
+    <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-primary">Edit Full Details</a>
+    <a href="{% url 'customer_delete' customer.pk %}" class="btn btn-danger">Delete</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Loan, Sanction &amp; Disbursement Summary</h2>
+    <span class="badge status-{{ customer.status|status_slug }}">{{ customer.status }}</span>
+  </div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div>
+        <div class="detail-item-label">Loan Type</div>
+        <div class="detail-item-value">{{ customer.loan_type }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Email</div>
+        <div class="detail-item-value">{{ customer.email|default:"—" }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Requested Loan Amount</div>
+        <div class="detail-item-value">{{ customer.loan_amount|inr }}</div>
+        {% if customer.loan_amount %}<div class="form-help">{{ customer.loan_amount|amount_words }}</div>{% endif %}
+      </div>
+      <div>
+        <div class="detail-item-label">Sanction Amount</div>
+        <div class="detail-item-value">{{ customer.sanction_amount|inr }}</div>
+        {% if customer.sanction_amount %}<div class="form-help">{{ customer.sanction_amount|amount_words }}</div>{% endif %}
+      </div>
+      <div>
+        <div class="detail-item-label">Sanction Date</div>
+        <div class="detail-item-value">{% if customer.sanction_date %}{{ customer.sanction_date|date:"d M Y" }}{% else %}—{% endif %}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Disbursement Amount</div>
+        <div class="detail-item-value">{{ customer.disbursement_amount|inr }}</div>
+        {% if customer.disbursement_amount %}<div class="form-help">{{ customer.disbursement_amount|amount_words }}</div>{% endif %}
+      </div>
+      <div>
+        <div class="detail-item-label">Disbursement Date</div>
+        <div class="detail-item-value">{% if customer.disbursement_date %}{{ customer.disbursement_date|date:"d M Y" }}{% else %}—{% endif %}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Bank / NBFC</div>
+        <div class="detail-item-value">{{ customer.bank_name|default:"—" }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Lender Name / Desk</div>
+        <div class="detail-item-value">{{ customer.lender_name|default:"—" }}</div>
+      </div>
+      <div>
+        <div class="detail-item-label">Channel Partner</div>
+        <div class="detail-item-value">
+          {% if customer.channel_partner %}
+            <a href="{% url 'customer_list' %}?partner={{ customer.channel_partner.id }}">
+              {{ customer.channel_partner.name }} ({{ customer.channel_partner.partner_type }})
+            </a>
+          {% else %}
+            Direct / Walk-in
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="detail-item-label">Next Follow-up</div>
+        <div class="detail-item-value">{% if customer.next_followup %}{{ customer.next_followup|date:"d M Y" }}{% else %}—{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Quick Status &amp; Follow-up Update</h2>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="status">Loan Status</label>
+          <select id="status" name="status" class="form-control">
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if customer.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="next_followup">Next Follow-up Date</label>
+          <input type="date" id="next_followup" name="next_followup" value="{% if customer.next_followup %}{{ customer.next_followup|date:'Y-m-d' }}{% endif %}" class="form-control">
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="remarks">Remarks / Notes</label>
+          <textarea id="remarks" name="remarks" rows="3" class="form-control">{{ customer.remarks }}</textarea>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="submit" class="btn btn-primary">Save Quick Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

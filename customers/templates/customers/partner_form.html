@@ -1,0 +1,82 @@
+{% extends "customers/base.html" %}
+
+{% block title %}{{ title }} | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">Manage channel partner contact details, channel type, and commission rate.</p>
+  </div>
+  <a href="{% url 'partner_list' %}" class="btn btn-secondary">&larr; Back to Channel Partners</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Partner / Agency Name *</label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.partner_code.id_for_label }}">Partner Code</label>
+          {{ form.partner_code }}
+          {{ form.partner_code.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.partner_type.id_for_label }}">Channel Type *</label>
+          {{ form.partner_type }}
+          {{ form.partner_type.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.contact_person.id_for_label }}">Contact Person</label>
+          {{ form.contact_person }}
+          {{ form.contact_person.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.mobile.id_for_label }}">Mobile</label>
+          {{ form.mobile }}
+          {{ form.mobile.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.city.id_for_label }}">City</label>
+          {{ form.city }}
+          {{ form.city.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.commission_rate.id_for_label }}">Commission Rate (%)</label>
+          {{ form.commission_rate }}
+          {{ form.commission_rate.errors }}
+        </div>
+        <div class="form-group span-2">
+          <div class="checkbox-row">
+            {{ form.is_active }}
+            <label class="form-label" style="margin:0; font-size:13px; color:var(--text);" for="{{ form.is_active.id_for_label }}">
+              Active Partner (shown in new loan dropdowns)
+            </label>
+          </div>
+          {{ form.is_active.errors }}
+        </div>
+        <div class="form-group span-2">
+          <label class="form-label" for="{{ form.notes.id_for_label }}">Notes</label>
+          {{ form.notes }}
+          {{ form.notes.errors }}
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{% url 'partner_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

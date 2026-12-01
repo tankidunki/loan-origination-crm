@@ -1,0 +1,82 @@
+{% extends "customers/base.html" %}
+
+{% block title %}Import Customers CSV | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Import Past Customers from CSV (Excel)</h1>
+    <p class="page-subtitle">Upload a spreadsheet exported as CSV to bulk-load or update customer records.</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="{% url 'download_sample_csv' %}" class="btn btn-secondary">Download Sample CSV</a>
+    <a href="{% url 'customer_list' %}" class="btn btn-secondary">&larr; Back to Customers</a>
+  </div>
+</div>
+
+{% if errors %}
+  <div class="card" style="border-color:#fecaca;">
+    <div class="card-header" style="background:#fee2e2; color:#b91c1c;">
+      <h2 class="card-title">Rows with Issues ({{ errors|length }})</h2>
+    </div>
+    <div class="card-body">
+      <ul style="margin:0; padding-left:18px; color:#b91c1c;">
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}
+
+<div class="form-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Upload CSV File</h2>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label" for="{{ form.csv_file.id_for_label }}">Select .csv file *</label>
+          {{ form.csv_file }}
+          {{ form.csv_file.errors }}
+        </div>
+        <div class="checkbox-row" style="margin-top:12px;">
+          {{ form.update_existing }}
+          <label for="{{ form.update_existing.id_for_label }}" style="font-size:13px;">
+            {{ form.update_existing.label }}
+          </label>
+        </div>
+        <div style="margin-top:18px;">
+          <button type="submit" class="btn btn-primary">Upload &amp; Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Supported Columns</h2>
+    </div>
+    <div class="card-body">
+      <p style="margin-top:0; color:var(--text-muted);">
+        Save your Excel sheet as <strong>CSV (Comma delimited)</strong>. Dates support <code>YYYY-MM-DD</code> or <code>DD-MM-YYYY</code>.
+      </p>
+      <ul style="margin:0; padding-left:18px; line-height:1.8;">
+        <li><strong>Customer Name</strong> (required)</li>
+        <li><strong>Mobile</strong> (required)</li>
+        <li><strong>City</strong></li>
+        <li><strong>Loan Type</strong> (Home Loan, Loan Against Property, MSME Loan, Business Loan, Personal Loan)</li>
+        <li><strong>Loan Amount</strong> (required, numbers e.g. 4500000)</li>
+        <li><strong>Sanction Amount</strong>, <strong>Sanction Date</strong></li>
+        <li><strong>Disbursement Amount</strong>, <strong>Disbursement Date</strong></li>
+        <li><strong>Bank Name</strong>, <strong>Lender Name</strong></li>
+        <li><strong>Channel Partner</strong> (auto-matched or auto-created)</li>
+        <li><strong>Status</strong> (New Lead, Contacted, Documents Pending, Processing, Sanctioned, Disbursed, Rejected)</li>
+        <li><strong>Next Followup</strong>, <strong>Remarks</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

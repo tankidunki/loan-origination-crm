@@ -1,0 +1,136 @@
+{% extends "customers/base.html" %}
+{% load loan_filters %}
+
+{% block title %}Channel Partners | Heartbeatt Advisors Pvt Ltd{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Channel Partners</h1>
+    <p class="page-subtitle">Track DSAs, builders, CAs, brokers, corporate tie-ups, and referral channels bringing in loans.</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'customer_list' %}?partner=direct" class="btn btn-secondary">View Direct Cases ({{ direct_loans_count }})</a>
+    <a href="{% url 'partner_create' %}" class="btn btn-primary">+ Add Channel Partner</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Channel Partners</div>
+    <div class="kpi-value">{{ total_partners }}</div>
+    <div class="kpi-sub">{{ active_partners }} active partners</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Partner-Sourced Loans</div>
+    <div class="kpi-value">{{ sourced_loans }}</div>
+    <div class="kpi-sub">{{ direct_loans_count }} direct / walk-in cases</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Partner Sanctioned Volume</div>
+    <div class="kpi-value">{{ sourced_sanctioned|inr }}</div>
+    <div class="kpi-sub">Total sanctioned via channel partners</div>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="filter-grid" style="grid-template-columns: 2fr 1fr 1fr auto;">
+    <div class="form-group">
+      <label class="form-label" for="q">Search Partner</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Partner name, code, contact person, mobile, city...">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="partner_type">Channel Type</label>
+      <select id="partner_type" name="partner_type" class="form-control">
+        <option value="">All Types</option>
+        {% for pt in partner_types %}
+          <option value="{{ pt }}" {% if filters.partner_type == pt %}selected{% endif %}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="active">Status</label>
+      <select id="active" name="active" class="form-control">
+        <option value="">All</option>
+        <option value="active" {% if filters.active == 'active' %}selected{% endif %}>Active Only</option>
+        <option value="inactive" {% if filters.active == 'inactive' %}selected{% endif %}>Inactive Only</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if filters.q or filters.partner_type or filters.active %}
+        <a href="{% url 'partner_list' %}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code &amp; Partner Name</th>
+          <th>Channel Type</th>
+          <th>Contact</th>
+          <th>City</th>
+          <th class="text-right">Commission</th>
+          <th class="text-right">Loans</th>
+          <th class="text-right">Sanctioned Volume</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for partner in partners %}
+          <tr>
+            <td>
+              <div class="cell-main">{{ partner.name }}</div>
+              <div class="cell-sub">{{ partner.partner_code }}</div>
+            </td>
+            <td><span class="badge badge-partner">{{ partner.partner_type }}</span></td>
+            <td>
+              <div class="cell-main">{{ partner.contact_person|default:"—" }}</div>
+              <div class="cell-sub">{{ partner.mobile }}{% if partner.email %} &bull; {{ partner.email }}{% endif %}</div>
+            </td>
+            <td>{{ partner.city|default:"—" }}</td>
+            <td class="text-right">
+              {% if partner.commission_rate is not None %}{{ partner.commission_rate }}%{% else %}—{% endif %}
+            </td>
+            <td class="text-right">
+              <a href="{% url 'customer_list' %}?partner={{ partner.id }}" class="cell-main">
+                {{ partner.loan_count }} cases
+              </a>
+              <div class="cell-sub">{{ partner.sanctioned_count }} approved</div>
+            </td>
+            <td class="text-right">
+              <div class="cell-main">{{ partner.total_sanctioned|inr }}</div>
+              <div class="cell-sub">Req: {{ partner.total_requested|inr }}</div>
+            </td>
+            <td>
+              {% if partner.is_active %}
+                <span class="badge status-disbursed">Active</span>
+              {% else %}
+                <span class="badge status-rejected">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-cell">
+                <a href="{% url 'customer_create' %}?partner={{ partner.id }}" class="btn btn-secondary btn-sm">+ Loan</a>
+                <a href="{% url 'partner_edit' partner.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <a href="{% url 'partner_delete' partner.pk %}" class="btn btn-secondary btn-sm">Delete</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" style="text-align:center; padding:32px; color:var(--text-muted);">
+              No channel partners found. Click "+ Add Channel Partner" to create one.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

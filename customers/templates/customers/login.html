@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Heartbeatt Advisors Pvt Ltd</title>
+  <link rel="stylesheet" href="{% static 'customers/style.css' %}">
+</head>
+<body>
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+    <div class="card" style="width:100%; max-width:420px; margin:0; box-shadow:0 20px 45px rgba(15,23,42,0.35);">
+      <div class="card-body" style="padding:28px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+          <span class="brand-badge" style="width:38px; height:38px; font-size:17px;">H</span>
+          <div>
+            <div style="font-weight:700; font-size:16px; color:var(--text);">Heartbeatt Advisors Pvt Ltd</div>
+            <div style="font-size:12px; color:var(--text-muted);">Loan Processing Database</div>
+          </div>
+        </div>
+
+        <h1 style="margin:0 0 6px; font-size:20px;">Team Sign In</h1>
+        <p style="margin:0 0 18px; color:var(--text-muted); font-size:13px;">
+          Sign in with your user account to view and manage customer loan records.
+        </p>
+
+        {% if form.errors %}
+          <div class="alert alert-danger" style="margin-bottom:16px;">
+            Invalid username or password. Please try again.
+          </div>
+        {% endif %}
+
+        {% if next %}
+          {% if user.is_authenticated %}
+            <div class="alert alert-danger" style="margin-bottom:16px;">
+              Your account doesn't have access to this page.
+            </div>
+          {% endif %}
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" class="form-control" autofocus required placeholder="Enter your username">
+          </div>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label class="form-label" for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" class="form-control" required placeholder="Enter your password">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:10px 14px; font-size:14px;">
+            Sign In
+          </button>
+        </form>
+
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted); text-align:center;">
+          Need an account? Ask your manager or administrator to add your user in <a href="/admin/">Admin</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
